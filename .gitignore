@@ -1,6 +1,4 @@
 __pycache__/
 .pytest_cache/
 *.py[cod]
-results/*.csv
-results/*.md
 visualization/graphs/*.png
