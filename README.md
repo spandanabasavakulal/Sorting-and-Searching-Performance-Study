@@ -50,6 +50,21 @@ Choose a menu operation. Benchmark options prompt for dataset sizes, repetitions
 
 Run tests with `python -m pytest -q`.
 
+## Streamlit analytics dashboard
+
+Install the dashboard dependencies with the same requirements file:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+The dashboard is a separate interface; `python main.py` continues to launch the existing CLI. The sidebar contains Overview, Sorting Comparison, Searching Comparison, Benchmark Runner, Performance Visualizations, Complexity Analysis, and Results Explorer pages. Overview KPIs and interactive Plotly charts use the current CSV measurements. Successful rows are used for timing charts, while failed or skipped rows remain inspectable in result tables. CSV download buttons export the available result files.
+
+The Benchmark Runner lets you choose dataset size, repetitions, sorting input pattern, algorithms, and the quadratic-sort safety limit. It calls the existing benchmark functions, including their correctness checks and explicit skip records, and shows experiment progress. New runs replace matching experiment keys in the corresponding CSV while preserving unrelated historical rows. Sorting runs update `results/sorting_results.csv`; searching runs update `results/searching_results.csv`. No values are generated for display in place of measurements.
+
+Complexity Analysis presents theoretical Big-O separately from the measured analysis report. Missing CSVs and reports are handled with guidance in the dashboard. CSV reads are cached against file modification times and refreshed after dashboard benchmarks.
+
 ## Benchmark methodology and datasets
 
 NumPy's `default_rng` creates integer datasets using a fixed seed. The same generated dataset is supplied to each applicable sorter for a size/pattern experiment. Each repetition sorts an independent copy, with copy time excluded from the timer. `time.perf_counter()` measures algorithm duration; CSV stores the final repetition in milliseconds and seconds plus the median across repetitions. Correctness is checked against an independently prepared expected result. Errors are recorded per algorithm rather than aborting the run.
