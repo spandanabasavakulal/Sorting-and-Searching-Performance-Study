@@ -1,6 +1,6 @@
 # Sorting and Searching Performance Study
 
-A reproducible Python CLI study comparing five hand-written sorting algorithms and two searching algorithms. It records measured times, validates outputs, writes CSV files, and generates plots and a data-driven Markdown report. No performance results are bundled: generate them by running the application.
+A reproducible Python CLI study comparing five hand-written sorting algorithms and two searching algorithms. It records measured times, validates outputs, writes CSV files, and generates plots and a data-driven Markdown report. The checked-in CSV and Markdown files are outputs from benchmark runs; rerun the application to replace them with measurements from your machine.
 
 ## Problem and objectives
 
@@ -40,15 +40,15 @@ main.py             interactive menu
 ## Install and run
 
 ```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-py -m pip install -r requirements.txt
-py main.py
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python main.py
 ```
 
 Choose a menu operation. Benchmark options prompt for dataset sizes, repetitions, and the maximum size for Bubble/Insertion Sort. Defaults are 1,000 through 1,000,000 elements, three repetitions, and a conservative 1,000-element quadratic-algorithm cap. Rows above that cap are explicitly marked skipped. For a quick workflow check, enter `100` for size, `1` for repetitions, and `100` for the quadratic cap. Options 5 and 6 generate plots and analysis from available CSVs.
 
-Run tests with `py -m pytest -q`.
+Run tests with `python -m pytest -q`.
 
 ## Benchmark methodology and datasets
 
@@ -63,10 +63,25 @@ Generated files:
 - `results/performance_analysis.md`
 - `visualization/graphs/sorting_comparison.png`
 - `visualization/graphs/searching_comparison.png`
-- `visualization/graphs/input_pattern_comparison.png`
+- `visualization/graphs/input_pattern_comparison_n_<size>.png` (one per measured dataset size)
 - `visualization/graphs/theoretical_complexity.png`
 
-Plots based on algorithms use measured rows from the result CSVs and omit skipped/error rows. The theoretical complexity graph is deliberately modelled from Big-O growth functions and is not a benchmark graph. The report describes fastest algorithms and measured trends by size and input order. Binary Search should scale more gently than Linear Search on large sorted datasets; runtime measurements can vary with machine load and Python version.
+Plots based on algorithms use successful measured rows from the result CSVs and omit skipped/error rows. Input-pattern comparisons are written as separate `input_pattern_comparison_n_<size>.png` charts. Each chart compares Random, Sorted, and Reverse-sorted medians at exactly the dataset size stated in its title; missing or skipped algorithm/pattern combinations have no bar and are never shown as zero. The chart uses a logarithmic time axis when all included measurements are positive, so fast algorithms remain visible beside slower ones. The theoretical complexity graph is deliberately modelled from Big-O growth functions and is not a benchmark graph. The report describes measured trends by size and input order. Binary Search should scale more gently than Linear Search on large sorted datasets; runtime measurements can vary with machine load and Python version.
+
+## Automated performance analysis
+
+Choose menu option 6 to generate `results/performance_analysis.md` from the current CSV files. The report keeps theoretical best/average/worst-case complexity in its own section, separate from measured timing conclusions. It filters to successful rows with valid, finite, non-negative median times and ignores skipped, failed, malformed, or missing measurements. Genuine zero-duration readings are retained; ratios with zero denominators are shown as unavailable.
+
+The report includes:
+
+- The fastest sorting algorithm for every measured dataset size and input pattern, plus the runner-up's percentage difference.
+- Pairwise sorting speedup ratios for algorithms measured on the same size and pattern. Ratios are defined as first algorithm time divided by second algorithm time, so values above 1x mean the second was faster.
+- Time growth from the smallest to largest measured size for each available algorithm/pattern series.
+- Random, sorted, and reverse-sorted timing comparisons by algorithm and size.
+- Linear-versus-Binary Search median comparisons, speedup ratios, and Binary Search time reduction for matching target cases and sizes.
+- Evidence counts and conclusions that do not infer skipped results or invent missing timings. Undefined comparisons caused by a zero-duration reading are marked `n/a`.
+
+All measured comparisons use the `Median Time (ms)` values in the CSVs. The report contains no benchmark results until a benchmark has produced those CSV rows. Complexity claims are theoretical and are labeled separately from machine-specific measurements.
 
 ## Reading the results
 
