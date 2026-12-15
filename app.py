@@ -17,11 +17,21 @@ from benchmarking.benchmark import run_searching_benchmarks, run_sorting_benchma
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results"
 GRAPHS = ROOT / "visualization" / "graphs"
+COLORS = {
+    "background": "#0B1120",
+    "sidebar": "#111827",
+    "card": "#1E293B",
+    "text": "#F8FAFC",
+    "secondary": "#CBD5E1",
+    "accent": "#22D3EE",
+    "success": "#34D399",
+    "border": "#334155",
+}
 SEARCH_COMPLEXITY = {
     "Linear Search": ("O(1)", "O(n)", "O(n)"),
     "Binary Search": ("O(1)", "O(log n)", "O(log n)"),
 }
-THEME = ["#66e3c4", "#8b9cff", "#ffb86b", "#f2779a", "#65b8ff", "#c792ea", "#d4e157"]
+THEME = ["#22D3EE", "#34D399", "#A78BFA", "#FBBF24", "#F472B6", "#60A5FA", "#FB923C"]
 
 
 @st.cache_data(show_spinner=False)
@@ -84,13 +94,18 @@ def _plot_layout(fig, height: int = 430):
     fig.update_layout(
         height=height,
         template="plotly_dark",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font={"family": "Inter, Segoe UI, sans-serif", "color": "#dce5f1"},
-        margin={"l": 20, "r": 20, "t": 55, "b": 20},
-        legend={"orientation": "h", "y": -0.22},
-        xaxis={"gridcolor": "rgba(159,179,204,0.12)"},
-        yaxis={"gridcolor": "rgba(159,179,204,0.12)"},
+        paper_bgcolor=COLORS["card"],
+        plot_bgcolor=COLORS["card"],
+        font={"family": "Inter, Segoe UI, sans-serif", "color": COLORS["secondary"], "size": 13},
+        title={"font": {"color": COLORS["text"], "size": 18}},
+        margin={"l": 55, "r": 28, "t": 65, "b": 80},
+        legend={"orientation": "h", "y": -0.24, "font": {"color": COLORS["secondary"]}},
+        hoverlabel={"bgcolor": COLORS["sidebar"], "bordercolor": COLORS["border"],
+                    "font": {"color": COLORS["text"], "size": 13}},
+        xaxis={"gridcolor": COLORS["border"], "linecolor": COLORS["border"],
+               "tickfont": {"color": COLORS["secondary"]}, "title": {"font": {"color": COLORS["text"]}}},
+        yaxis={"gridcolor": COLORS["border"], "linecolor": COLORS["border"],
+               "tickfont": {"color": COLORS["secondary"]}, "title": {"font": {"color": COLORS["text"]}}},
     )
     return fig
 
@@ -312,12 +327,105 @@ def main() -> None:
     st.set_page_config(page_title="Sorting & Searching Study", page_icon="📊", layout="wide", initial_sidebar_state="expanded")
     st.markdown("""
     <style>
-    .stApp { background: radial-gradient(ellipse at 10% 0%, #172b3b 0%, #0b111a 42%, #090d14 100%); color: #e5edf7; }
-    [data-testid="stSidebar"] { background: #101923; border-right: 1px solid #253343; }
-    [data-testid="stMetric"] { background: linear-gradient(145deg,#152431,#111923); border: 1px solid #28394a; padding: 18px; border-radius: 14px; }
-    [data-testid="stMetricValue"] { color: #66e3c4; }
-    h1, h2, h3 { letter-spacing: -0.025em; }
-    div[data-testid="stForm"] { background: #111a25; padding: 1rem; border: 1px solid #263747; border-radius: 14px; }
+    :root { color-scheme: dark; }
+    html, body, [data-testid="stAppViewContainer"], .stApp {
+        background: #0B1120 !important; color: #F8FAFC !important;
+    }
+    [data-testid="stHeader"] { background: rgba(11,17,32,.88); }
+    [data-testid="stMain"] { color: #F8FAFC; }
+    .block-container { max-width: 1500px; padding-top: 2.15rem; padding-bottom: 3rem; }
+    [data-testid="stSidebar"] {
+        background: #111827 !important; border-right: 1px solid #334155;
+    }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] span { color: #CBD5E1 !important; }
+    [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3 { color: #F8FAFC !important; }
+    [data-testid="stSidebar"] [role="radio"] { color: #CBD5E1 !important; }
+    [data-testid="stSidebar"] [role="radio"] p { color: #CBD5E1 !important; }
+    [data-testid="stSidebar"] [role="radio"][aria-checked="true"] p { color: #F8FAFC !important; }
+    h1, h2, h3, h4, h5, h6 { color: #F8FAFC !important; letter-spacing: -.025em; }
+    p, li, [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"] { color: #CBD5E1; }
+    label, [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label,
+    [data-testid="stMarkdownContainer"] strong { color: #F8FAFC !important; }
+    small, .stCaption, [data-testid="stCaptionContainer"] p { color: #CBD5E1 !important; }
+    [data-testid="stMetric"] {
+        background: #1E293B; border: 1px solid #334155; padding: 1.05rem 1.2rem;
+        border-radius: 16px; box-shadow: 0 10px 28px rgba(0,0,0,.16); min-height: 118px;
+    }
+    [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p,
+    [data-testid="stMetricLabel"] label { color: #CBD5E1 !important; font-size: .88rem; }
+    [data-testid="stMetricValue"], [data-testid="stMetricValue"] div { color: #F8FAFC !important; font-weight: 700; }
+    [data-testid="stMetricDelta"] { color: #34D399 !important; }
+    div[data-testid="stForm"], [data-testid="stExpander"] {
+        background: #111827; border: 1px solid #334155; border-radius: 16px;
+    }
+    [data-testid="stTabs"] [role="tab"] { color: #CBD5E1 !important; }
+    [data-testid="stTabs"] [role="tab"][aria-selected="true"] { color: #22D3EE !important; }
+    [data-testid="stTabs"] [data-baseweb="tab-highlight"] { background: #22D3EE !important; }
+    [data-baseweb="input"] input, [data-baseweb="textarea"] textarea,
+    [data-testid="stNumberInput"] input, [data-testid="stTextInput"] input,
+    [data-testid="stDateInput"] input {
+        background: #111827 !important; color: #F8FAFC !important;
+        border-color: #334155 !important; caret-color: #22D3EE !important;
+    }
+    [data-baseweb="select"] > div, [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    [data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+        background: #111827 !important; color: #F8FAFC !important; border-color: #334155 !important;
+    }
+    [data-baseweb="select"] *, [data-testid="stMultiSelect"] *,
+    [data-testid="stSelectbox"] * { color: #F8FAFC; }
+    [data-baseweb="popover"], [data-baseweb="menu"], [role="listbox"],
+    ul[role="listbox"] { background: #1E293B !important; color: #F8FAFC !important; }
+    [role="option"] { color: #F8FAFC !important; }
+    [role="option"]:hover, [role="option"][aria-selected="true"] {
+        background: #334155 !important; color: #F8FAFC !important;
+    }
+    [data-baseweb="tag"] { background: #164E63 !important; color: #CFFAFE !important; border: 1px solid #22D3EE; }
+    [data-baseweb="tag"] span { color: #CFFAFE !important; }
+    input, textarea, [contenteditable="true"] { color: #F8FAFC !important; }
+    input::placeholder, textarea::placeholder { color: #94A3B8 !important; opacity: 1; }
+    input:focus, textarea:focus, [data-baseweb="select"] > div:focus-within {
+        border-color: #22D3EE !important; box-shadow: 0 0 0 1px #22D3EE !important;
+    }
+    [data-testid="stButton"] button, [data-testid="stDownloadButton"] button {
+        background: #1E293B; color: #F8FAFC !important; border: 1px solid #334155;
+        border-radius: 10px; min-height: 2.65rem; font-weight: 600;
+    }
+    [data-testid="stButton"] button:hover, [data-testid="stDownloadButton"] button:hover {
+        background: #26364A; border-color: #22D3EE; color: #F8FAFC !important;
+    }
+    [data-testid="stFormSubmitButton"] button[kind="primary"],
+    [data-testid="stButton"] button[kind="primary"] {
+        background: #22D3EE !important; border-color: #22D3EE !important;
+        color: #0B1120 !important; font-weight: 700;
+    }
+    [data-testid="stFormSubmitButton"] button[kind="primary"] *,
+    [data-testid="stButton"] button[kind="primary"] * { color: #0B1120 !important; }
+    [data-testid="stDataFrame"], [data-testid="stTable"] {
+        background: #1E293B; border: 1px solid #334155; border-radius: 12px; overflow: hidden;
+    }
+    [data-testid="stDataFrame"] *, [data-testid="stTable"] * { color: #F8FAFC; }
+    [data-testid="stDataFrame"] th, [data-testid="stTable"] th {
+        background: #111827 !important; color: #F8FAFC !important; font-weight: 700;
+    }
+    [data-testid="stDataFrame"] td, [data-testid="stTable"] td {
+        background: #1E293B !important; color: #CBD5E1 !important; border-color: #334155 !important;
+    }
+    [data-testid="stAlert"] { background: #1E293B; color: #F8FAFC; border: 1px solid #334155; }
+    [data-testid="stProgress"] > div > div { background: #22D3EE !important; }
+    [data-testid="stStatusWidget"] { background: #1E293B; border: 1px solid #334155; border-radius: 12px; }
+    hr { border-color: #334155 !important; }
+    a { color: #22D3EE !important; }
+    :focus-visible { outline: 2px solid #22D3EE !important; outline-offset: 2px; }
+    @media (max-width: 760px) {
+        .block-container { padding: 1.2rem 1rem 2rem; }
+        [data-testid="stMetric"] { min-height: 100px; padding: .9rem; }
+        [data-testid="stPlotlyChart"] { max-width: 100%; overflow-x: auto; }
+    }
     </style>
     """, unsafe_allow_html=True)
     st.sidebar.markdown("## 📊 Algorithm Lab")
